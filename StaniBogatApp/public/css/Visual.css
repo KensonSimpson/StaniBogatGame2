@@ -27,7 +27,7 @@ body {
     font-family: 'Tahoma', 'Verdana', 'Segoe UI', sans-serif;
     margin: 0;
     padding: 0;
-    min-height: 100dvh; /* Fixes mobile address bar issues */
+    min-height: 100dvh;
     overflow: hidden;
     position: relative;
 }
@@ -109,7 +109,7 @@ body::after {
     letter-spacing: 2px;
     transition: all 0.3s;
     box-shadow: 0 0 20px rgba(255,215,0,0.5);
-    min-width: clamp(150px, 20vw, 200px);
+    min-width: clamp(120px, 20vw, 200px);
     text-align: center;
 }
 .start-button:hover, .tutorial-button:hover, .spinning-wheel-button:hover {
@@ -289,6 +289,7 @@ body::after {
 .close-settings-btn { background: var(--primary-blue); }
 .reset-settings-btn { background: var(--error-red); }
 
+/* TUTORIAL - FIXED ALIGNMENT */
 .tutorial-screen {
     position: fixed;
     top: 0; left: 0; width: 100%; height: 100%;
@@ -297,9 +298,9 @@ body::after {
     display: none;
     flex-direction: column;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start; /* Aligns to the left to not cover Niki */
     z-index: 3000;
-    padding: 15px;
+    padding: 15px 15px 15px 5vw; /* Added left padding */
     overflow-y: auto;
 }
 .tutorial-screen::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: -1; }
@@ -341,7 +342,7 @@ body::after {
 .wheel-pointer { position: absolute; top: -15px; left: 50%; transform: translateX(-50%) rotate(180deg); width: clamp(25px, 5vw, 40px); height: clamp(25px, 5vw, 40px); background: var(--gold-color); clip-path: polygon(50% 0%, 0% 100%, 100% 100%); z-index: 10; border: 3px solid #000066; transition: all 0.3s ease; }
 .wheel-pointer.spinning { animation: pointerPulse 0.5s infinite alternate; }
 
-/* Spin Controls & Custom Wheel Controls FIX */
+/* Spin Controls & Custom Wheel Controls FIXED WIDTH */
 .spin-button-container { 
     margin: 10px 0; 
     z-index: 2; 
@@ -353,9 +354,9 @@ body::after {
     margin-top: 15px;
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 10px;
     width: 100%;
-    max-width: 400px;
     z-index: 2;
     padding: 0 10px;
 }
@@ -370,17 +371,20 @@ body::after {
     cursor: pointer;
     text-transform: uppercase;
     box-shadow: 0 0 15px rgba(255,215,0,0.5);
-    width: 100%;
+    width: auto; /* FIX: Don't stretch */
+    min-width: 200px; /* FIX: Keep it substantial */
+    max-width: 90%;
     transition: all 0.3s;
 }
 .spin-button:hover { transform: scale(1.02); }
 .spin-button:disabled { background: #666666; border-color: #333333; cursor: not-allowed; transform: none; }
+
 .result-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); display: flex; justify-content: center; align-items: center; z-index: 10000; padding: 15px; }
 .result-modal-content { background: linear-gradient(135deg, #000066, #0000cc); border: 5px solid var(--gold-color); border-radius: 20px; padding: 30px; text-align: center; color: white; box-shadow: 0 0 50px rgba(255,215,0,0.7); max-width: 500px; width: 100%; animation: modalAppear 0.5s ease-out; }
 .selected-name { font-size: clamp(24px, 4vw, 32px); font-weight: bold; color: #f0f0f0; margin: 15px 0; padding: 12px; background: rgba(255,255,255,0.1); border-radius: 10px; border: 2px solid rgba(255,215,0,0.3); }
-.spin-again-button { background: var(--success-green); color: white; border: 3px solid var(--gold-color); padding: 12px 25px; font-size: clamp(16px, 2vw, 18px); font-weight: bold; border-radius: 8px; cursor: pointer; margin-top: 15px; transition: all 0.3s; width: 100%; }
-.back-button-container { position: relative; bottom: auto; left: auto; transform: none; margin-top: 15px; z-index: 2; width: 100%; max-width: 400px; display: flex; justify-content: center; }
-.back-button { background: var(--primary-blue); color: white; border: 3px solid var(--gold-color); padding: 12px 25px; font-size: clamp(16px, 2vw, 20px); font-weight: bold; border-radius: 10px; cursor: pointer; transition: all 0.3s; box-shadow: 0 0 15px rgba(255,215,0,0.5); width: 100%; text-align: center; }
+.spin-again-button { background: var(--success-green); color: white; border: 3px solid var(--gold-color); padding: 12px 25px; font-size: clamp(16px, 2vw, 18px); font-weight: bold; border-radius: 8px; cursor: pointer; margin-top: 15px; transition: all 0.3s; width: 100%; max-width: 250px; }
+.back-button-container { position: relative; bottom: auto; left: auto; transform: none; margin-top: 15px; z-index: 2; width: 100%; display: flex; justify-content: center; }
+.back-button { background: var(--primary-blue); color: white; border: 3px solid var(--gold-color); padding: 12px 25px; font-size: clamp(16px, 2vw, 20px); font-weight: bold; border-radius: 10px; cursor: pointer; transition: all 0.3s; box-shadow: 0 0 15px rgba(255,215,0,0.5); width: auto; min-width: 200px; text-align: center; }
 
 /* =================== GAME CONTAINER =================== */
 .game-container {
@@ -614,10 +618,17 @@ body { background-image: none !important; }
     .joker-btn { min-width: 30%; height: 35px; }
 }
 
+@media (max-width: 768px) {
+    /* Center tutorial on mobile so it fits */
+    .tutorial-screen {
+        align-items: center;
+        padding: 15px;
+    }
+}
+
 @media (max-width: 600px) {
-    .settings-button { left: 15px; }
-    .game-back-button { width: 40px; height: 40px; font-size: 20px; top: 15px; left: 15px; }
-    .settings-button { width: 40px; height: 40px; font-size: 20px; top: 15px; right: 15px; left: auto; }
+    .settings-button { width: 40px; height: 40px; font-size: 20px; top: 15px; left: 15px; }
+    .game-back-button { width: 40px; height: 40px; font-size: 20px; top: 15px; left: 65px; } /* Moved next to settings */
     .level-indicator { top: 65px; left: 15px; min-width: auto; font-size: 12px; padding: 6px 10px; }
     
     .start-icon-button { width: 55px; height: 55px; font-size: 24px; }
@@ -626,11 +637,36 @@ body { background-image: none !important; }
     #openBrowseButton { right: 15px; }
     
     .wheel-container { margin: 5px auto 15px auto; }
-    .spin-button { padding: 12px 15px; font-size: 16px; }
-    
-    /* Make the custom wheel buttons stack nicely on phone */
-    .custom-wheel-controls { padding: 0; margin-top: 10px; }
-    .back-button-container { margin-top: 10px; }
-    
     .answers { grid-template-columns: 1fr; }
+}
+
+/* EXTRA SMALL SCREENS (Small Phones) */
+@media (max-width: 400px) {
+    .start-button, .tutorial-button, .spinning-wheel-button {
+        padding: 10px 15px;
+        font-size: 14px;
+        min-width: 110px;
+        border-width: 3px;
+    }
+    .start-icon-button { width: 45px; height: 45px; font-size: 20px; }
+    .create-btn { right: 70px; }
+    
+    .spin-button { 
+        min-width: 150px; 
+        padding: 10px 15px; 
+        font-size: 14px; 
+    }
+    .back-button { 
+        min-width: 150px; 
+        padding: 10px 15px; 
+        font-size: 14px; 
+    }
+    
+    .settings-button { width: 35px; height: 35px; font-size: 18px; }
+    .game-back-button { width: 35px; height: 35px; font-size: 18px; left: 60px; }
+    .level-indicator { top: 60px; font-size: 11px; padding: 5px 8px; }
+    
+    h1 { font-size: 24px; }
+    .question { font-size: 16px; padding: 10px; }
+    .answer-btn { font-size: 14px; padding: 12px 10px; }
 }
