@@ -124,19 +124,19 @@
 <button id="settingsButton" class="settings-button">⚙️</button>
 <div id="settingsModal" class="settings-modal" style="display: none;">
     <div class="settings-content">
-        <h2>Настройки</h2>
+        <h2 id="settingsTitle">Настройки</h2>
         <div class="setting-group">
-            <h3>Звукови ефекти</h3>
+            <h3 id="sfxVolumeTitle">Звукови ефекти</h3>
             <div class="volume-control">
-                <label for="sfxVolume">Сила на звуците:</label>
+                <label id="sfxVolumeLabel" for="sfxVolume">Сила на звуците:</label>
                 <input type="range" id="sfxVolume" min="0" max="100" value="100" class="volume-slider">
                 <span id="sfxVolumeValue">100%</span>
             </div>
         </div>
         <div class="setting-group">
-            <h3>Музика</h3>
+            <h3 id="musicVolumeTitle">Музика</h3>
             <div class="volume-control">
-                <label for="musicVolume">Сила на музиката:</label>
+                <label id="musicVolumeLabel" for="musicVolume">Сила на музиката:</label>
                 <input type="range" id="musicVolume" min="0" max="100" value="100" class="volume-slider">
                 <span id="musicVolumeValue">100%</span>
             </div>
@@ -146,7 +146,7 @@
             </div>
         </div>
         <div class="setting-group">
-            <h3>Език / Language</h3>
+            <h3 id="languageSettingsTitle">Език / Language</h3>
             <div class="language-buttons-vertical">
                 <button class="language-btn" data-lang="bg">🇧🇬 Български</button>
                 <button class="language-btn" data-lang="en">🇺🇸 English</button>
