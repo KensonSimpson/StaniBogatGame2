@@ -254,17 +254,17 @@ function removeDeathZoom() {
 function showMinecraftDeathScreen() {
     const deathScreen = document.getElementById('minecraftDeathScreen');
     if (!deathScreen) return;
-    
+
     const damageSound = document.getElementById('minecraftDamageSound');
     if (damageSound) {
         damageSound.currentTime = 0;
         damageSound.volume = settings.sfxVolume;
         damageSound.play().catch(e => console.log("Damage sound failed:", e));
     }
-    
+
     applyDeathZoom();
     deathScreen.style.display = 'flex';
-    
+
     const respawnBtn = deathScreen.querySelector('.death-respawn');
     if (respawnBtn) {
         respawnBtn.onclick = () => {
@@ -277,7 +277,7 @@ function showMinecraftDeathScreen() {
             loadQuestion();
         };
     }
-    
+
     const titleBtn = deathScreen.querySelector('.death-title-screen');
     if (titleBtn) {
         titleBtn.onclick = () => {
@@ -366,7 +366,8 @@ function generateMoneyTree(themeKey) {
     const tree = document.getElementById('moneyTree');
     if (!tree) return;
     const config = THEME_CONFIG[themeKey] || {};
-    const total = config.totalQuestions || GAME_CONFIG.totalQuestions;
+    // FIX: use currentTotalQuestions so custom themes with != 15 questions work correctly
+    const total = currentTotalQuestions || config.totalQuestions || GAME_CONFIG.totalQuestions;
     let html = '<div class="jokers">' +
         '<button class="joker-btn" id="joker5050" onclick="useFiftyFifty()"><span class="joker-text">50:50</span></button>' +
         '<button class="joker-btn" id="jokerAudience" onclick="useAudience()"><span class="joker-text">👥 Публика</span></button>' +
@@ -428,15 +429,16 @@ function applyLanguage(lang) {
     updateElementText('spinningWheelButton', t.spinningWheelButton);
     updateElementText('settingsButton', '⚙️');
     updateElementText('settingsTitle', t.settingsTitle);
-    updateElementText('sfxVolume', t.sfxVolume);
+    // FIX: target the correct element IDs for the settings modal
+    updateElementText('sfxVolumeTitle', t.sfxVolume);
     updateElementText('sfxVolumeLabel', t.sfxVolumeLabel);
-    updateElementText('musicVolume', t.musicVolume);
+    updateElementText('musicVolumeTitle', t.musicVolume);
     updateElementText('musicVolumeLabel', t.musicVolumeLabel);
     updateElementText('toggleStartMusic', t.toggleStartMusic);
     updateElementText('toggleWheelMusic', t.toggleWheelMusic);
     updateElementText('closeSettings', t.closeSettings);
     updateElementText('resetSettings', t.resetSettings);
-    updateElementText('languageSettings', t.languageSettings);
+    updateElementText('languageSettingsTitle', t.languageSettings);
     const audienceTitle = document.querySelector('.audience-title');
     if (audienceTitle) audienceTitle.textContent = t.audienceModalTitle;
     const audienceVoteText = document.querySelector('.audience-vote-text');
@@ -1468,8 +1470,6 @@ async function saveCurrentThemeToCloud() {
 // ============================================
 // CUSTOM THEME EDITOR
 // ============================================
-let editorQuestionCount = 0;
-
 function initEditor(questions = null) {
     const container = document.getElementById('questionsContainer');
     if (!container) return;
@@ -1731,7 +1731,7 @@ function initActiveUsersCounter() {
   activeUsersCounter = counterDiv;
 
   sendPing();
-  
+
   if (pingInterval) clearInterval(pingInterval);
   pingInterval = setInterval(sendPing, 30000);
 
@@ -2084,7 +2084,7 @@ function cleanupMultiplayer() {
     mpGameStarted = false; 
     if (mpQuestionTimer) { clearTimeout(mpQuestionTimer); mpQuestionTimer = null; }
     stopMpCountdown();
-    
+
     if (peer) {
         try { peer.destroy(); } catch (e) {}
         peer = null;
@@ -2096,7 +2096,7 @@ function cleanupMultiplayer() {
     mpScores = {};
     mpCurrentQuestion = 0;
     mpQuestionFinalized = false;
-    
+
     showLeaderboardButton(false);
     if (mpLeaderboardModal) mpLeaderboardModal.style.display = 'none';
 
@@ -2572,7 +2572,7 @@ function displayMpQuestion(data) {
 
     // Start timer
     startMpCountdown(mpQuestionTimeLimit);
-    
+
     // Show skip button for host
     if (isHost && mpSkipBtn) {
         mpSkipBtn.style.display = 'block';
@@ -2585,7 +2585,7 @@ function displayMpQuestion(data) {
 function finishMpQuestion() {
     if (!isHost || !mpGameStarted || mpQuestionFinalized) return;
     mpQuestionFinalized = true;
-    
+
     if (mpQuestionTimer) { clearTimeout(mpQuestionTimer); mpQuestionTimer = null; }
     stopMpCountdown();
 
@@ -2803,8 +2803,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
             saveThemeBtn.addEventListener('click', saveEditorTheme);
 
+            // FIX: number new question blocks by current count, not always 0
             addQuestionBtn.addEventListener('click', () => {
-                addQuestionBlock(0, '', ['', '', '', ''], 0);
+                const count = document.querySelectorAll('.question-block').length;
+                addQuestionBlock(count, '', ['', '', '', ''], 0);
             });
         }
 
